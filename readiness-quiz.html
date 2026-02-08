@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 落地准备度自测 | AI Readiness Quiz</title>
+    <style>
+        :root {
+            --primary: #003366;
+            --accent: #FFB800;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #333;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: 12px;
+        }
+        
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 20px;
+            height: 10px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: var(--accent);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .question-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: none;
+        }
+        
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-number {
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .option {
+            background: var(--bg);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .option:hover {
+            border-color: var(--primary);
+            background: white;
+        }
+        
+        .option.selected {
+            border-color: var(--accent);
+            background: #fffbeb;
+        }
+        
+        .option-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #ccc;
+            flex-shrink: 0;
+        }
+        
+        .option.selected .option-circle {
+            border-color: var(--accent);
+            background: var(--accent);
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-prev {
+            background: #e0e0e0;
+            color: var(--text);
+        }
+        
+        .btn-prev:hover {
+            background: #d0d0d0;
+        }
+        
+        .btn-next {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background: #004488;
+        }
+        
+        .btn-next:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* Results */
+        .results {
+            display: none;
+            text-align: center;
+        }
+        
+        .results.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: conic-gradient(var(--score-color) calc(var(--score) * 3.6deg), #e0e0e0 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem auto;
+            position: relative;
+        }
+        
+        .score-inner {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .score-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .result-level {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        .level-high { background: #d4edda; color: #155724; }
+        .level-medium { background: #fff3cd; color: #856404; }
+        .level-low { background: #f8d7da; color: #721c24; }
+        
+        .result-advice {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: left;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .result-advice h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .result-advice ul {
+            margin-left: 1.5rem;
+        }
+        
+        .result-advice li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .dimension-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .dimension {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .dimension-name {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .dimension-score {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .cta-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), #004488);
+            border-radius: 12px;
+            color: white;
+        }
+        
+        .cta-section h3 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .cta-section p {
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        
+        .cta-section a {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1rem;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        footer a {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 AI 落地准备度自测</h1>
+            <p>5分钟了解你的企业是否准备好拥抱 AI</p>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        
+        <div id="quiz-container">
+            <!-- Questions will be inserted here -->
+        </div>
+        
+        <div class="results" id="results">
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">📊 测评结果</h2>
+            <div class="score-circle" id="score-circle">
+                <div class="score-inner">
+                    <span class="score-number" id="score-number">0</span>
+                    <span class="score-label">准备度评分</span>
+                </div>
+            </div>
+            <div class="result-level" id="result-level"></div>
+            
+            <div class="dimension-scores" id="dimension-scores"></div>
+            
+            <div class="result-advice" id="result-advice"></div>
+            
+            <div class="cta-section">
+                <h3>📖 想了解更多？</h3>
+                <p>下载《AI 落地避坑指南》，获取 15 个实战避坑策略</p>
+                <a href="index.html">查看完整指南 →</a>
+            </div>
+        </div>
+        
+        <footer>
+            <p>基于 <a href="index.html">《AI 落地避坑指南》</a> 制作 | © 2026</p>
+        </footer>
+    </div>
+    
+    <script>
+        const questions = [
+            {
+                dimension: "认知",
+                text: "公司高层对 AI 的期望是什么？",
+                options: [
+                    { text: "期望 AI 能解决一切问题，立刻见效", score: 1 },
+                    { text: "希望 AI 能快速提升效率，但不太确定怎么做", score: 2 },
+                    { text: "对 AI 有合理预期，理解需要时间和投入", score: 3 },
+                    { text: "深入了解 AI 能力边界，有清晰的落地路径", score: 4 }
+                ]
+            },
+            {
+                dimension: "认知",
+                text: "团队对 AI 项目的认知程度如何？",
+                options: [
+                    { text: "觉得 AI 会取代自己的工作，有抵触", score: 1 },
+                    { text: "好奇但不了解，需要大量培训", score: 2 },
+                    { text: "基本理解 AI 是辅助工具，愿意尝试", score: 3 },
+                    { text: "已有 AI 使用经验，能提出具体需求", score: 4 }
+                ]
+            },
+            {
+                dimension: "数据",
+                text: "公司的数据基础设施如何？",
+                options: [
+                    { text: "数据分散在各处，没有统一管理", score: 1 },
+                    { text: "有基本的数据库，但质量参差不齐", score: 2 },
+                    { text: "有数据中台，定期清洗和维护", score: 3 },
+                    { text: "完善的数据治理体系，高质量可用数据", score: 4 }
+                ]
+            },
+            {
+                dimension: "数据",
+                text: "业务流程的数字化程度如何？",
+                options: [
+                    { text: "大量手工流程，纸质文档为主", score: 1 },
+                    { text: "部分流程数字化，但系统间不打通", score: 2 },
+                    { text: "主要流程已数字化，有基本的系统集成", score: 3 },
+                    { text: "全流程数字化，完善的系统集成和API", score: 4 }
+                ]
+            },
+            {
+                dimension: "场景",
+                text: "有明确的 AI 应用场景吗？",
+                options: [
+                    { text: "想用 AI，但不知道用在哪里", score: 1 },
+                    { text: "有一些想法，但不确定是否可行", score: 2 },
+                    { text: "已识别2-3个高价值场景，有初步方案", score: 3 },
+                    { text: "有清晰的场景优先级，已做过可行性分析", score: 4 }
+                ]
+            },
+            {
+                dimension: "场景",
+                text: "对试点场景的选择标准是什么？",
+                options: [
+                    { text: "选最难的问题，希望AI能突破", score: 1 },
+                    { text: "随机选一个，试试看效果", score: 2 },
+                    { text: "选数据质量好的场景，降低风险", score: 3 },
+                    { text: "综合考虑价值、可行性、数据、容错度", score: 4 }
+                ]
+            },
+            {
+                dimension: "能力",
+                text: "公司的技术团队对 AI 的掌握程度？",
+                options: [
+                    { text: "没有技术团队或完全不懂AI", score: 1 },
+                    { text: "有IT团队，但没有AI经验", score: 2 },
+                    { text: "有人了解AI，能做基本的调用和集成", score: 3 },
+                    { text: "有专业AI团队或与可靠供应商深度合作", score: 4 }
+                ]
+            },
+            {
+                dimension: "能力",
+                text: "对 AI 项目的预算和资源投入？",
+                options: [
+                    { text: "希望零成本或极低成本实现", score: 1 },
+                    { text: "有小额预算，但不确定够不够", score: 2 },
+                    { text: "有合理预算，愿意投入人力配合", score: 3 },
+                    { text: "有充足预算，专人负责，长期规划", score: 4 }
+                ]
+            },
+            {
+                dimension: "组织",
+                text: "AI 项目的推动力量来自哪里？",
+                options: [
+                    { text: "老板听说AI火就想搞，没人真正负责", score: 1 },
+                    { text: "IT部门在推，但业务部门不配合", score: 2 },
+                    { text: "业务和IT协作，有项目经理协调", score: 3 },
+                    { text: "高层直接支持，跨部门协作顺畅", score: 4 }
+                ]
+            },
+            {
+                dimension: "组织",
+                text: "公司对变革和创新的态度？",
+                options: [
+                    { text: "传统保守，新事物推行困难", score: 1 },
+                    { text: "愿意尝试，但决策流程缓慢", score: 2 },
+                    { text: "支持创新，有一定的试错空间", score: 3 },
+                    { text: "拥抱变化，有成熟的创新机制", score: 4 }
+                ]
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let answers = [];
+        
+        function init() {
+            const container = document.getElementById('quiz-container');
+            
+            questions.forEach((q, i) => {
+                const card = document.createElement('div');
+                card.className = `question-card ${i === 0 ? 'active' : ''}`;
+                card.id = `question-${i}`;
+                
+                card.innerHTML = `
+                    <div class="question-number">问题 ${i + 1} / ${questions.length}</div>
+                    <div class="question-text">${q.text}</div>
+                    <div class="options">
+                        ${q.options.map((opt, j) => `
+                            <div class="option" data-score="${opt.score}" data-index="${j}">
+                                <div class="option-circle"></div>
+                                <span>${opt.text}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="nav-buttons">
+                        <button class="btn-prev" ${i === 0 ? 'style="visibility:hidden"' : ''}>← 上一题</button>
+                        <button class="btn-next" disabled>${i === questions.length - 1 ? '查看结果' : '下一题 →'}</button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.addEventListener('click', selectOption);
+            });
+            
+            document.querySelectorAll('.btn-next').forEach(btn => {
+                btn.addEventListener('click', nextQuestion);
+            });
+            
+            document.querySelectorAll('.btn-prev').forEach(btn => {
+                btn.addEventListener('click', prevQuestion);
+            });
+            
+            updateProgress();
+        }
+        
+        function selectOption(e) {
+            const option = e.currentTarget;
+            const card = option.closest('.question-card');
+            
+            card.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            option.classList.add('selected');
+            
+            const score = parseInt(option.dataset.score);
+            answers[currentQuestion] = {
+                score: score,
+                dimension: questions[currentQuestion].dimension
+            };
+            
+            card.querySelector('.btn-next').disabled = false;
+        }
+        
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                currentQuestion++;
+                document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+        
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                currentQuestion--;
+                document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                updateProgress();
+            }
+        }
+        
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+        }
+        
+        function showResults() {
+            document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+            document.querySelector('.progress-bar').style.display = 'none';
+            
+            const totalScore = answers.reduce((sum, a) => sum + a.score, 0);
+            const maxScore = questions.length * 4;
+            const percentage = Math.round((totalScore / maxScore) * 100);
+            
+            // Dimension scores
+            const dimensions = {};
+            answers.forEach(a => {
+                if (!dimensions[a.dimension]) {
+                    dimensions[a.dimension] = { total: 0, count: 0 };
+                }
+                dimensions[a.dimension].total += a.score;
+                dimensions[a.dimension].count++;
+            });
+            
+            // Animate score
+            const scoreCircle = document.getElementById('score-circle');
+            const scoreNumber = document.getElementById('score-number');
+            let scoreColor = percentage >= 70 ? '#28a745' : percentage >= 40 ? '#ffc107' : '#dc3545';
+            scoreCircle.style.setProperty('--score', percentage);
+            scoreCircle.style.setProperty('--score-color', scoreColor);
+            
+            let current = 0;
+            const interval = setInterval(() => {
+                if (current >= percentage) {
+                    clearInterval(interval);
+                } else {
+                    current++;
+                    scoreNumber.textContent = current;
+                }
+            }, 20);
+            
+            // Result level
+            const resultLevel = document.getElementById('result-level');
+            if (percentage >= 70) {
+                resultLevel.textContent = '✅ 准备充分';
+                resultLevel.className = 'result-level level-high';
+            } else if (percentage >= 40) {
+                resultLevel.textContent = '⚠️ 需要补强';
+                resultLevel.className = 'result-level level-medium';
+            } else {
+                resultLevel.textContent = '🚧 基础薄弱';
+                resultLevel.className = 'result-level level-low';
+            }
+            
+            // Dimension scores display
+            const dimContainer = document.getElementById('dimension-scores');
+            const dimNames = { '认知': '认知准备', '数据': '数据基础', '场景': '场景清晰度', '能力': '技术能力', '组织': '组织保障' };
+            dimContainer.innerHTML = Object.entries(dimensions).map(([dim, data]) => {
+                const dimScore = Math.round((data.total / (data.count * 4)) * 100);
+                return `
+                    <div class="dimension">
+                        <div class="dimension-name">${dimNames[dim]}</div>
+                        <div class="dimension-score">${dimScore}%</div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Advice
+            const advice = document.getElementById('result-advice');
+            let adviceContent = '';
+            
+            if (percentage >= 70) {
+                adviceContent = `
+                    <h3>🎉 恭喜！你们已经准备好了</h3>
+                    <p>你的企业在多个维度都具备了 AI 落地的基础条件。建议：</p>
+                    <ul>
+                        <li>选择 1-2 个高价值场景快速启动试点</li>
+                        <li>建立 AI 项目的度量体系，持续优化</li>
+                        <li>考虑建立内部 AI 能力中心，为规模化做准备</li>
+                    </ul>
+                `;
+            } else if (percentage >= 40) {
+                adviceContent = `
+                    <h3>📋 有基础，需补强</h3>
+                    <p>你的企业有一定基础，但某些方面需要加强。建议：</p>
+                    <ul>
+                        <li>优先解决最弱的维度，打好基础</li>
+                        <li>选择容错度高的场景做小规模试点</li>
+                        <li>投资培训，统一团队对 AI 的认知</li>
+                        <li>考虑引入外部专家顾问协助规划</li>
+                    </ul>
+                `;
+            } else {
+                adviceContent = `
+                    <h3>🏗️ 需要先打好基础</h3>
+                    <p>建议在推进 AI 项目之前，先解决基础问题：</p>
+                    <ul>
+                        <li>开展 AI 认知培训，消除恐惧和误解</li>
+                        <li>投资数据治理，整合分散的数据资产</li>
+                        <li>推进业务流程数字化</li>
+                        <li>明确 AI 项目的负责人和推进机制</li>
+                        <li>可以从学习和观察开始，暂缓大规模投入</li>
+                    </ul>
+                `;
+            }
+            
+            // Find weakest dimension
+            const weakest = Object.entries(dimensions)
+                .map(([dim, data]) => ({ dim, score: data.total / data.count }))
+                .sort((a, b) => a.score - b.score)[0];
+            
+            adviceContent += `
+                <h3 style="margin-top: 1.5rem;">🔍 重点关注：${dimNames[weakest.dim]}</h3>
+                <p>这是你们当前最需要加强的维度。具体建议请参考《AI 落地避坑指南》中的相关章节。</p>
+            `;
+            
+            advice.innerHTML = adviceContent;
+            
+            document.getElementById('results').classList.add('active');
+        }
+        
+        init();
+    </script>
+</body>
+</html>
